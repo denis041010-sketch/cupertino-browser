@@ -1,0 +1,89 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+mod storage;
+use std::sync::Mutex;
+use tauri::{webview::{DownloadEvent, PageLoadEvent, WebviewBuilder}, AppHandle, Emitter, LogicalPosition, LogicalSize, Manager, State, WebviewUrl};
+
+struct Db(Mutex<rusqlite::Connection>);
+const TOP: f64 = 90.0;
+fn s<E: ToString>(e: E) -> String { e.to_string() }
+
+// async: создание WebView2 в синхронной команде зависает на Windows
+#[tauri::command]
+async fn show(app: AppHandle, id: String, url: Option<String>, w: f64, h: f64) -> Result<(), String> {
+    for (label, view) in app.webviews() {
+        if label.starts_with("tab") && label != id { view.hide().map_err(s)?; }
+    }
+    if id.is_empty() { return Ok(()); }
+    let url = match url {
+        Some(u) => {
+            let u: url::Url = u.parse().map_err(s)?;
+            if !matches!(u.scheme(), "http" | "https") { return Err("Только http и https".into()); }
+            Some(u)
+        }
+        None => None,
+    };
+    let pos = LogicalPosition::new(0.0, TOP);
+    let size = LogicalSize::new(w, (h - TOP).max(1.0));
+    if let Some(mut view) = app.get_webview(&id) {
+        if let Some(u) = url { view.navigate(u).map_err(s)?; }
+        view.set_position(pos).map_err(s)?;
+        view.set_size(size).map_err(s)?;
+        view.show().map_err(s)?;
+    } else if let Some(u) = url {
+        let builder = WebviewBuilder::new(&id, WebviewUrl::External(u)).on_page_load(|view, p| {
+            if p.event() != PageLoadEvent::Finished { return; }
+            let url = p.url().to_string();
+            if !url.starts_with("http") { return; }
+            let db = view.state::<Db>();
+            if !view.label().ends_with('p') { if let Ok(db) = db.0.lock() { let _ = storage::visit(&db, &url); } }
+            let _ = view.emit_to("main", "loaded", (view.label().to_string(), url));
+        }).incognito(id.ends_with('p')).on_download(|view, e| {
+            let msg = match e {
+                DownloadEvent::Requested { url, destination } => (url.to_string(), destination.display().to_string(), "Загружается"),
+                DownloadEvent::Finished { url, path, success } => (url.to_string(), path.map(|p| p.display().to_string()).unwrap_or_default(), if success { "Готово" } else { "Ошибка" }),
+                _ => return true,
+            };
+            let _ = view.emit_to("main", "download", msg);
+            true
+        });
+        app.get_window("main").ok_or("нет окна")?.add_child(builder, pos, size).map_err(s)?;
+    }
+    Ok(())
+}
+#[tauri::command]
+fn page(app: AppHandle, id: String, action: String) -> Result<(), String> {
+    let code = match action.as_str() {
+        "back" => "history.back()", "forward" => "history.forward()", "reload" => "location.reload()",
+        "close" => return app.get_webview(&id).map_or(Ok(()), |v| v.close().map_err(s)),
+        _ => return Err("неизвестное действие".into()),
+    };
+    app.get_webview(&id).map_or(Ok(()), |v| v.eval(code).map_err(s))
+}
+#[tauri::command]
+fn list(db: State<Db>, bookmarks: bool, q: String) -> Result<Vec<String>, String> {
+    storage::list(&*db.0.lock().map_err(s)?, bookmarks, &q).map_err(s)
+}
+#[tauri::command]
+fn toggle(db: State<Db>, url: String) -> Result<(), String> {
+    storage::toggle(&*db.0.lock().map_err(s)?, &url).map_err(s)
+}
+#[tauri::command]
+fn clear(db: State<Db>) -> Result<(), String> {
+    storage::clear(&*db.0.lock().map_err(s)?).map(|_| ()).map_err(s)
+}
+#[tauri::command]
+fn folder(app: AppHandle) -> Result<(), String> {
+    std::process::Command::new("explorer").arg(app.path().download_dir().map_err(s)?).spawn().map(|_| ()).map_err(s)
+}
+fn main() {
+    tauri::Builder::default()
+        .setup(|app| {
+            let dir = app.path().app_data_dir()?;
+            std::fs::create_dir_all(&dir)?;
+            app.manage(Db(Mutex::new(storage::open(&dir)?)));
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![show, page, list, toggle, clear, folder])
+        .run(tauri::generate_context!())
+        .expect("ошибка запуска");
+}

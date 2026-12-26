@@ -1,0 +1,11 @@
+{
+ "productName": "Cupertino Browser", "version": "0.1.0", "identifier": "com.cupertino.browser",
+ "build": { "frontendDist": "../ui" },
+ "app": {
+  "withGlobalTauri": true,
+  "windows": [{ "label": "main", "title": "Cupertino Browser", "width": 1200, "height": 800, "minWidth": 700, "minHeight": 450, "decorations": false, "dragDropEnabled": false, "shadow": true }],
+  "security": { "csp": "default-src 'self'; img-src 'self' https: data:; connect-src ipc: http://ipc.localhost" }
+ },
+ "bundle": { "active": true, "targets": ["nsis"], "icon": ["icons/icon.ico"],
+  "windows": { "webviewInstallMode": { "type": "downloadBootstrapper" }, "nsis": { "installMode": "perMachine", "languages": ["Russian", "English"] } } }
+}

@@ -1,0 +1,22 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<header>
+ <div class="row" data-tauri-drag-region>
+  <div class="lights"><button id="close" title="Закрыть">×</button><button id="min" title="Свернуть">−</button><button id="max" title="Развернуть">+</button></div>
+  <nav id="tabs" data-tauri-drag-region></nav><button id="add" title="Новая вкладка">＋</button><button id="priv" title="Приватная вкладка">🕶</button>
+ </div>
+ <div class="row">
+  <button id="back" title="Назад">‹</button><button id="forward" title="Вперёд">›</button><button id="reload" title="Обновить">↻</button><button id="home" title="Домой">⌂</button>
+  <form id="bar"><span id="lock"></span><input id="address" placeholder="Поиск или адрес" spellcheck="false"></form>
+  <button id="star" title="Добавить или убрать закладку">☆</button><button id="marks">Закладки</button><button id="hist">История</button><button id="down">Загрузки</button><button id="gear" title="Настройки">⚙</button>
+ </div>
+</header>
+<main>
+ <section id="start"><h1 id="clock"></h1><p id="date"></p><form id="search"><input placeholder="Поиск или адрес"></form>
+  <h2>Закладки</h2><ul id="quick"></ul><h2>Недавние</h2><ul id="recent"></ul></section>
+ <section id="panel" hidden><h2 id="title"></h2><input id="filter" placeholder="Поиск"><button id="clear">Очистить историю</button><button id="folder">Открыть папку</button><ul id="items"></ul></section>
+<section id="set" hidden><h2>Настройки</h2>
+ <label>Поисковая система <select id="s-engine"><option value="google">Google</option><option value="ddg">DuckDuckGo</option><option value="bing">Bing</option></select></label>
+ <label>Тема <select id="s-theme"><option value="light dark">Как в Windows</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select></label>
+ <label>Домашняя страница <input id="s-home" placeholder="Стартовая"></label></section>
+</main>
+<script src="app.js"></script></html>
