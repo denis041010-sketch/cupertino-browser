@@ -1,11 +1,55 @@
 {
- "productName": "Cupertino Browser", "version": "0.1.0", "identifier": "com.cupertino.browser",
- "build": { "frontendDist": "../ui" },
+ "productName": "Cupertino Browser",
+ "version": "0.4.0",
+ "identifier": "com.cupertino.browser",
+ "build": {
+  "frontendDist": "../ui"
+ },
  "app": {
   "withGlobalTauri": true,
-  "windows": [{ "label": "main", "title": "Cupertino Browser", "width": 1200, "height": 800, "minWidth": 700, "minHeight": 450, "decorations": false, "dragDropEnabled": false, "shadow": true }],
-  "security": { "csp": "default-src 'self'; img-src 'self' https: data:; connect-src ipc: http://ipc.localhost" }
+  "windows": [
+   {
+    "label": "main",
+    "title": "Cupertino Browser",
+    "width": 1200,
+    "height": 800,
+    "minWidth": 700,
+    "minHeight": 450,
+    "decorations": false,
+    "dragDropEnabled": false,
+    "shadow": true,
+    "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required --host-resolver-rules=\"MAP doubleclick.net ~NOTFOUND, MAP *.doubleclick.net ~NOTFOUND, MAP googlesyndication.com ~NOTFOUND, MAP *.googlesyndication.com ~NOTFOUND, MAP googleadservices.com ~NOTFOUND, MAP *.googleadservices.com ~NOTFOUND, MAP google-analytics.com ~NOTFOUND, MAP *.google-analytics.com ~NOTFOUND, MAP adservice.google.com ~NOTFOUND, MAP *.adservice.google.com ~NOTFOUND, MAP adnxs.com ~NOTFOUND, MAP *.adnxs.com ~NOTFOUND, MAP taboola.com ~NOTFOUND, MAP *.taboola.com ~NOTFOUND, MAP outbrain.com ~NOTFOUND, MAP *.outbrain.com ~NOTFOUND, MAP criteo.com ~NOTFOUND, MAP *.criteo.com ~NOTFOUND, MAP criteo.net ~NOTFOUND, MAP *.criteo.net ~NOTFOUND, MAP amazon-adsystem.com ~NOTFOUND, MAP *.amazon-adsystem.com ~NOTFOUND, MAP adsafeprotected.com ~NOTFOUND, MAP *.adsafeprotected.com ~NOTFOUND, MAP moatads.com ~NOTFOUND, MAP *.moatads.com ~NOTFOUND, MAP pubmatic.com ~NOTFOUND, MAP *.pubmatic.com ~NOTFOUND, MAP rubiconproject.com ~NOTFOUND, MAP *.rubiconproject.com ~NOTFOUND, MAP openx.net ~NOTFOUND, MAP *.openx.net ~NOTFOUND, MAP adform.net ~NOTFOUND, MAP *.adform.net ~NOTFOUND, MAP scorecardresearch.com ~NOTFOUND, MAP *.scorecardresearch.com ~NOTFOUND, MAP an.yandex.ru ~NOTFOUND, MAP *.an.yandex.ru ~NOTFOUND, MAP mc.yandex.ru ~NOTFOUND, MAP *.mc.yandex.ru ~NOTFOUND, MAP adfox.ru ~NOTFOUND, MAP *.adfox.ru ~NOTFOUND, MAP ad.mail.ru ~NOTFOUND, MAP *.ad.mail.ru ~NOTFOUND, MAP mgid.com ~NOTFOUND, MAP *.mgid.com ~NOTFOUND, MAP popads.net ~NOTFOUND, MAP *.popads.net ~NOTFOUND, MAP propellerads.com ~NOTFOUND, MAP *.propellerads.com ~NOTFOUND\"",
+    "transparent": true,
+    "windowEffects": {
+     "effects": [
+      "acrylic"
+     ]
+    }
+   }
+  ],
+  "security": {
+   "csp": "default-src 'self'; img-src 'self' https: data:; connect-src ipc: http://ipc.localhost"
+  }
  },
- "bundle": { "active": true, "targets": ["nsis"], "icon": ["icons/icon.ico"],
-  "windows": { "webviewInstallMode": { "type": "downloadBootstrapper" }, "nsis": { "installMode": "perMachine", "languages": ["Russian", "English"] } } }
+ "bundle": {
+  "active": true,
+  "targets": [
+   "nsis"
+  ],
+  "icon": [
+   "icons/icon.ico"
+  ],
+  "windows": {
+   "webviewInstallMode": {
+    "type": "downloadBootstrapper"
+   },
+   "nsis": {
+    "installMode": "perMachine",
+    "languages": [
+     "Russian",
+     "English"
+    ]
+   }
+  }
+ }
 }

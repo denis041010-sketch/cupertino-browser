@@ -116,3 +116,7 @@ function tick() {
   $('date').textContent = d.toLocaleDateString('ru', { weekday: 'long', day: 'numeric', month: 'long' });
 }
 tick(); setInterval(tick, 1000); select(tabs[0]);
+onpointermove = e => {
+  const s = document.documentElement.style;
+  s.setProperty('--x', e.clientX + 'px'); s.setProperty('--y', e.clientY + 'px');
+};

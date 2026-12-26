@@ -5,6 +5,8 @@ use tauri::{webview::{DownloadEvent, PageLoadEvent, WebviewBuilder}, AppHandle, 
 
 struct Db(Mutex<rusqlite::Connection>);
 const TOP: f64 = 90.0;
+// одинаковые аргументы с tauri.conf.json, иначе WebView2 не создаст вкладку
+const ARGS: &str = r#"--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required --host-resolver-rules="MAP doubleclick.net ~NOTFOUND, MAP *.doubleclick.net ~NOTFOUND, MAP googlesyndication.com ~NOTFOUND, MAP *.googlesyndication.com ~NOTFOUND, MAP googleadservices.com ~NOTFOUND, MAP *.googleadservices.com ~NOTFOUND, MAP google-analytics.com ~NOTFOUND, MAP *.google-analytics.com ~NOTFOUND, MAP adservice.google.com ~NOTFOUND, MAP *.adservice.google.com ~NOTFOUND, MAP adnxs.com ~NOTFOUND, MAP *.adnxs.com ~NOTFOUND, MAP taboola.com ~NOTFOUND, MAP *.taboola.com ~NOTFOUND, MAP outbrain.com ~NOTFOUND, MAP *.outbrain.com ~NOTFOUND, MAP criteo.com ~NOTFOUND, MAP *.criteo.com ~NOTFOUND, MAP criteo.net ~NOTFOUND, MAP *.criteo.net ~NOTFOUND, MAP amazon-adsystem.com ~NOTFOUND, MAP *.amazon-adsystem.com ~NOTFOUND, MAP adsafeprotected.com ~NOTFOUND, MAP *.adsafeprotected.com ~NOTFOUND, MAP moatads.com ~NOTFOUND, MAP *.moatads.com ~NOTFOUND, MAP pubmatic.com ~NOTFOUND, MAP *.pubmatic.com ~NOTFOUND, MAP rubiconproject.com ~NOTFOUND, MAP *.rubiconproject.com ~NOTFOUND, MAP openx.net ~NOTFOUND, MAP *.openx.net ~NOTFOUND, MAP adform.net ~NOTFOUND, MAP *.adform.net ~NOTFOUND, MAP scorecardresearch.com ~NOTFOUND, MAP *.scorecardresearch.com ~NOTFOUND, MAP an.yandex.ru ~NOTFOUND, MAP *.an.yandex.ru ~NOTFOUND, MAP mc.yandex.ru ~NOTFOUND, MAP *.mc.yandex.ru ~NOTFOUND, MAP adfox.ru ~NOTFOUND, MAP *.adfox.ru ~NOTFOUND, MAP ad.mail.ru ~NOTFOUND, MAP *.ad.mail.ru ~NOTFOUND, MAP mgid.com ~NOTFOUND, MAP *.mgid.com ~NOTFOUND, MAP popads.net ~NOTFOUND, MAP *.popads.net ~NOTFOUND, MAP propellerads.com ~NOTFOUND, MAP *.propellerads.com ~NOTFOUND""#;
 fn s<E: ToString>(e: E) -> String { e.to_string() }
 
 // async: создание WebView2 в синхронной команде зависает на Windows
@@ -22,8 +24,8 @@ async fn show(app: AppHandle, id: String, url: Option<String>, w: f64, h: f64) -
         }
         None => None,
     };
-    let pos = LogicalPosition::new(0.0, TOP);
-    let size = LogicalSize::new(w, (h - TOP).max(1.0));
+    let pos = LogicalPosition::new(8.0, TOP);
+    let size = LogicalSize::new((w - 16.0).max(1.0), (h - TOP - 8.0).max(1.0));
     if let Some(mut view) = app.get_webview(&id) {
         if let Some(u) = url { view.navigate(u).map_err(s)?; }
         view.set_position(pos).map_err(s)?;
@@ -37,7 +39,7 @@ async fn show(app: AppHandle, id: String, url: Option<String>, w: f64, h: f64) -
             let db = view.state::<Db>();
             if !view.label().ends_with('p') { if let Ok(db) = db.0.lock() { let _ = storage::visit(&db, &url); } }
             let _ = view.emit_to("main", "loaded", (view.label().to_string(), url));
-        }).incognito(id.ends_with('p')).on_download(|view, e| {
+        }).incognito(id.ends_with('p')).additional_browser_args(ARGS).initialization_script(include_str!("adblock.js")).on_download(|view, e| {
             let msg = match e {
                 DownloadEvent::Requested { url, destination } => (url.to_string(), destination.display().to_string(), "Загружается"),
                 DownloadEvent::Finished { url, path, success } => (url.to_string(), path.map(|p| p.display().to_string()).unwrap_or_default(), if success { "Готово" } else { "Ошибка" }),
