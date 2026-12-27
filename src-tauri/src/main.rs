@@ -32,14 +32,14 @@ async fn show(app: AppHandle, id: String, url: Option<String>, w: f64, h: f64) -
         view.set_size(size).map_err(s)?;
         view.show().map_err(s)?;
     } else if let Some(u) = url {
-        let builder = WebviewBuilder::new(&id, WebviewUrl::External(u)).on_page_load(|view, p| {
+        let mut builder = WebviewBuilder::new(&id, WebviewUrl::External(u)).on_page_load(|view, p| {
             if p.event() != PageLoadEvent::Finished { return; }
             let url = p.url().to_string();
             if !url.starts_with("http") { return; }
             let db = view.state::<Db>();
             if !view.label().ends_with('p') { if let Ok(db) = db.0.lock() { let _ = storage::visit(&db, &url); } }
             let _ = view.emit_to("main", "loaded", (view.label().to_string(), url));
-        }).incognito(id.ends_with('p')).additional_browser_args(ARGS).initialization_script(include_str!("adblock.js")).on_download(|view, e| {
+        }).incognito(id.ends_with('p')).additional_browser_args(ARGS).browser_extensions_enabled(true).initialization_script(include_str!("adblock.js")).on_download(|view, e| {
             let msg = match e {
                 DownloadEvent::Requested { url, destination } => (url.to_string(), destination.display().to_string(), "Загружается"),
                 DownloadEvent::Finished { url, path, success } => (url.to_string(), path.map(|p| p.display().to_string()).unwrap_or_default(), if success { "Готово" } else { "Ошибка" }),
@@ -48,6 +48,10 @@ async fn show(app: AppHandle, id: String, url: Option<String>, w: f64, h: f64) -
             let _ = view.emit_to("main", "download", msg);
             true
         });
+        if !id.ends_with('p') {
+            let ext = app.path().app_data_dir().map_err(s)?.join("extensions");
+            if ext.is_dir() { builder = builder.extensions_path(ext); }
+        }
         app.get_window("main").ok_or("нет окна")?.add_child(builder, pos, size).map_err(s)?;
     }
     Ok(())
@@ -77,12 +81,27 @@ fn clear(db: State<Db>) -> Result<(), String> {
 fn folder(app: AppHandle) -> Result<(), String> {
     std::process::Command::new("explorer").arg(app.path().download_dir().map_err(s)?).spawn().map(|_| ()).map_err(s)
 }
+fn copy(from: &std::path::Path, to: &std::path::Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(to)?;
+    for e in std::fs::read_dir(from)? {
+        let e = e?;
+        let t = to.join(e.file_name());
+        if e.file_type()?.is_dir() { copy(&e.path(), &t)?; } else { std::fs::copy(e.path(), t)?; }
+    }
+    Ok(())
+}
 fn main() {
     tauri::Builder::default()
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&dir)?;
             app.manage(Db(Mutex::new(storage::open(&dir)?)));
+            let (src, dst) = (app.path().resource_dir()?.join("extensions"), dir.join("extensions"));
+            let m = "ubol/manifest.json";
+            if std::fs::read(src.join(m)).ok() != std::fs::read(dst.join(m)).ok() {
+                let _ = std::fs::remove_dir_all(&dst);
+                if let Err(e) = copy(&src, &dst) { eprintln!("adblock: {e}"); }
+            }
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![show, page, list, toggle, clear, folder])

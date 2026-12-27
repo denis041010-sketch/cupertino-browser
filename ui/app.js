@@ -120,3 +120,10 @@ onpointermove = e => {
   const s = document.documentElement.style;
   s.setProperty('--x', e.clientX + 'px'); s.setProperty('--y', e.clientY + 'px');
 };
+const cat = $('cat');
+cat.onpointermove = e => {
+  const r = cat.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+  cat.style.transform = `translate(${x * 12}px,${y * 12}px) rotate(${x * 16}deg) scale(1.1)`;
+};
+cat.onpointerleave = () => { cat.style.transform = ''; };
+cat.onclick = () => cat.animate([{ translate: '0' }, { translate: '0 -18px' }, { translate: '0' }], 350);

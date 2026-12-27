@@ -39,3 +39,9 @@ li{margin:6px 0;transition:transform .3s cubic-bezier(.3,2,.5,1)}
 li:hover{transform:scale(1.025)}
 h1{color:light-dark(#14213da6,#ffffffa6);-webkit-text-stroke:1px var(--edge);filter:drop-shadow(0 4px 10px #0004)}
 ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#8886;border-radius:9px}
+/* однотонный фон */
+body{background:light-dark(#fff,#000)}
+body::before{display:none}
+:root{--glass:light-dark(#00000008,#ffffff14);--glass2:light-dark(#0000000d,#ffffff1a)}
+.row,section,button,input,select,.tab,li{border-color:light-dark(#0000001a,#ffffff26)}
+#cat{width:104px;display:block;margin:14px auto -6px;cursor:pointer;transition:transform .18s ease-out}

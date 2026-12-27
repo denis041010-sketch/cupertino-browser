@@ -1,6 +1,6 @@
 {
  "productName": "Busya browser",
- "version": "0.4.0",
+ "version": "0.5.0",
  "identifier": "com.cupertino.browser",
  "build": {
   "frontendDist": "../ui"
@@ -24,7 +24,8 @@
      "effects": [
       "acrylic"
      ]
-    }
+    },
+    "browserExtensionsEnabled": true
    }
   ],
   "security": {
@@ -51,6 +52,9 @@
     ],
     "installerIcon": "icons/icon.ico"
    }
+  },
+  "resources": {
+   "extensions/": "extensions/"
   }
  }
 }
