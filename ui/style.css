@@ -44,4 +44,4 @@ body{background:light-dark(#fff,#000)}
 body::before{display:none}
 :root{--glass:light-dark(#00000008,#ffffff14);--glass2:light-dark(#0000000d,#ffffff1a)}
 .row,section,button,input,select,.tab,li{border-color:light-dark(#0000001a,#ffffff26)}
-#cat{width:104px;display:block;margin:14px auto -6px;cursor:pointer;transition:transform .18s ease-out}
+#cat{width:160px;display:block;margin:14px auto -6px;cursor:pointer;transition:transform .18s ease-out}

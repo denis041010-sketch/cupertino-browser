@@ -1,6 +1,6 @@
 {
  "productName": "Busya browser",
- "version": "0.5.0",
+ "version": "0.6.0",
  "identifier": "com.cupertino.browser",
  "build": {
   "frontendDist": "../ui"

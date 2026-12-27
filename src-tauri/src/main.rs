@@ -52,6 +52,12 @@ async fn show(app: AppHandle, id: String, url: Option<String>, w: f64, h: f64) -
             let ext = app.path().app_data_dir().map_err(s)?.join("extensions");
             if ext.is_dir() { builder = builder.extensions_path(ext); }
         }
+        // ссылки "в новом окне" открываются новой вкладкой
+        let (handle, private) = (app.clone(), id.ends_with('p'));
+        builder = builder.on_new_window(move |url, _| {
+            if url.scheme().starts_with("http") { let _ = handle.emit_to("main", "newtab", (url.to_string(), private)); }
+            tauri::webview::NewWindowResponse::Deny
+        });
         app.get_window("main").ok_or("нет окна")?.add_child(builder, pos, size).map_err(s)?;
     }
     Ok(())

@@ -127,3 +127,4 @@ cat.onpointermove = e => {
 };
 cat.onpointerleave = () => { cat.style.transform = ''; };
 cat.onclick = () => cat.animate([{ translate: '0' }, { translate: '0 -18px' }, { translate: '0' }], 350);
+window.__TAURI__.event.listen('newtab', ({ payload: [url, p] }) => { const t = make(url, p); tabs.push(t); select(t); });
