@@ -1,5 +1,5 @@
 {
- "productName": "Cupertino Browser",
+ "productName": "Busya browser",
  "version": "0.4.0",
  "identifier": "com.cupertino.browser",
  "build": {
@@ -10,7 +10,7 @@
   "windows": [
    {
     "label": "main",
-    "title": "Cupertino Browser",
+    "title": "Busya browser",
     "width": 1200,
     "height": 800,
     "minWidth": 700,
@@ -48,7 +48,8 @@
     "languages": [
      "Russian",
      "English"
-    ]
+    ],
+    "installerIcon": "icons/icon.ico"
    }
   }
  }
