@@ -9,6 +9,6 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo install tauri-cli --version "^2" --locked
       - run: cargo tauri build
-      - run: Copy-Item "src-tauri/target/release/bundle/nsis/*-setup.exe" CupertinoBrowser-Setup.exe
-      - run: gh release create "build-${{ github.run_number }}" CupertinoBrowser-Setup.exe --title "Cupertino Browser" --latest
+      - run: Copy-Item "src-tauri/target/release/bundle/nsis/*-setup.exe" BusyaBrowser-Setup.exe
+      - run: gh release create "build-${{ github.run_number }}" BusyaBrowser-Setup.exe --title "Busya browser" --latest
         env: { GH_TOKEN: "${{ github.token }}" }
