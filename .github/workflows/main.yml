@@ -4,11 +4,15 @@ permissions: { contents: write }
 jobs:
   windows:
     runs-on: windows-latest
+    env: { GH_TOKEN: "${{ github.token }}" }
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo install tauri-cli --version "^2" --locked
+      - run: |
+          gh release download --repo uBlockOrigin/uBOL-home --pattern "*chromium*.zip" --output ubol.zip
+          Expand-Archive ubol.zip src-tauri/extensions/ubol
+          if (!(Test-Path src-tauri/extensions/ubol/manifest.json)) { throw "uBOL manifest not found" }
       - run: cargo tauri build
       - run: Copy-Item "src-tauri/target/release/bundle/nsis/*-setup.exe" BusyaBrowser-Setup.exe
       - run: gh release create "build-${{ github.run_number }}" BusyaBrowser-Setup.exe --title "Busya browser" --latest
-        env: { GH_TOKEN: "${{ github.token }}" }
